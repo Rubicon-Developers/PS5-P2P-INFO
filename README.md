@@ -5,6 +5,12 @@
 PS5-P2PINFO is a Windows monitoring tool for Armored Core peer traffic captured from a mirrored PS5 LAN port.
 
 
+## Latest RTT and packet loss (1.1.4)
+
+- **Ping** shows a filtered estimate. **Latest RTT** shows the most recent matched response within three seconds, even if it exceeds the Ping display limit. Hover over either value to see its age. Each value dims after 25 seconds without a new sample.
+- Hover over **Packet Loss** for the measurement source and counts. The app uses capture timestamps to handle reordered packets and counts expired probes when a match ends or you press **Stop**.
+- Hover over the capture **Status** value for queue drops and available driver and adapter counters. These cover the whole capture and may overlap.
+
 ## Arrival Ratio P95 (1.1.3)
 
 `Arrival Ratio P95` compares each received game-channel packet interval with its recent typical interval (a rolling 2-second median). `1.18x` means approximately 95% of measured intervals were no more than 1.18 times their corresponding typical interval. It is not ping, an average, or a confirmed lag score; lower values indicate less upper-tail arrival variation relative to the sender's observed cadence.
@@ -32,7 +38,7 @@ The installer is currently unsigned, so Windows SmartScreen may show a warning. 
 
 ## Features
 
-- Monitor pilot names and PSN IDs with estimated Ping, RTT Jitter and whole-match Packet Loss. Unavailable names display `-`; network estimates continue.
+- Monitor pilot names and PSN IDs with estimated Ping, Latest RTT, RTT Jitter and whole-match Packet Loss. Unavailable names display `-`; network estimates continue.
 - Optional local OBS integration and PaddleOCR in English, Korean or Japanese.
 - Automatic pre-match introduction recognition; result screens are read with **OCR Selected Match**.
 - Local History with match start, identity, completion state and connection estimates. **Edit Identity...** corrects a selected record.
@@ -69,6 +75,8 @@ Since 1.1.2, a missing/invalid **My PSN ID**, an OCR mismatch or a duplicate Sel
 ### History and local files
 
 Settings, `ocr-settings.json` and `history.json` are stored under `%LOCALAPPDATA%/PS5-P2PINFO`. History begins when recognizable match traffic is observed, then the same record is finalized after inactivity or capture stop. A crash leaves an `Interrupted` record on the next launch. Confirmed identities survive finalization; different matches and pilot aliases remain separate. History does not infer the next opponent from an IP address. Use **Open History Folder** to locate your records. Keep the installed `OcrData` folder beside the executable; no Python or separate OCR download is required.
+
+If a match update cannot be saved, the app retries during capture, on **Stop** and at the next launch. The recovery file `history.json.pending.json` uses the same fields as History, including player names and PSN IDs. It contains no peer addresses or ports. If the app says changes are in memory only, restore folder access before closing.
 
 Since 1.1.1, History saves **Jitter Avg / Min / Max** (ms) for each completed match. It aggregates each complete 60-second jitter value once per new RTT sample: Avg is their arithmetic mean, and Min/Max are the smallest/largest values observed. `Collecting`, stale values and repeated screen refreshes do not count. Earlier measurements survive a gap. The summary is accumulated in memory and saved at match completion or capture stop; an abrupt exit can lose the unfinished summary. Existing records are preserved; old or too-short matches without these statistics show `-`, not zero. A legacy single value cannot reconstruct the three statistics.
 
